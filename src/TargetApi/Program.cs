@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.IO;
+using System.IO.Compression;
 using System.Net.WebSockets;
 
 var MsStreamManager = new RecyclableMemoryStreamManager();
@@ -6,10 +8,25 @@ const int BufferSize = 1024 * 16;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// gzip response compression, off by default: enable with --gzip=true or env GZIP=true
+var gzipEnabled = builder.Configuration.GetValue<bool>("Gzip");
+
 builder.Services.AddCors(o =>
     o.AddDefaultPolicy(p => p.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader()));
 
+if (gzipEnabled)
+{
+    builder.Services.AddResponseCompression(o => o.Providers.Add<GzipCompressionProvider>());
+    builder.Services.Configure<GzipCompressionProviderOptions>(o => o.Level = CompressionLevel.Fastest);
+}
+
 var app = builder.Build();
+
+if (gzipEnabled)
+    app.UseResponseCompression();
+
+app.Logger.LogInformation("gzip response compression: {State}", gzipEnabled ? "ON" : "OFF");
+
 app.UseCors();
 app.UseWebSockets();
 
@@ -80,4 +97,5 @@ app.Map("/ws", async (HttpContext context) =>
 
 app.Run();
 
-record User(int Id, string Name, string Email);
+// Data: random bytes that the load tests send to control the payload size (base64 in JSON)
+record User(int Id, string Name, string Email, byte[]? Data);

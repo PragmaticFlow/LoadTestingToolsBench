@@ -6,12 +6,11 @@ using NBomber.CSharp;
 using NBomber.WebSockets;
 using WebSocket = NBomber.WebSockets.WebSocket;
 
-public class WebSocketBenchmark
+public class WebSocketScenario
 {
     const string WS_URL = "ws://localhost:5000/ws";
     const int USERS_PER_REQUEST = 20;
     const int VUs = 300;
-    static readonly TimeSpan WARMUP_DURATION = TimeSpan.FromSeconds(3);
     static readonly TimeSpan DURATION = TimeSpan.FromMinutes(3);
 
     public void Run()
@@ -61,10 +60,10 @@ public class WebSocketBenchmark
 
             return Response.Ok();
         })
-        .WithWarmUpDuration(TimeSpan.FromSeconds(2))
+        // no warm-up and no ramp-up: all VUs start at once
+        .WithoutWarmUp()
         .WithLoadSimulations(
-            Simulation.RampingConstant(copies: VUs, during: WARMUP_DURATION),
-            Simulation.KeepConstant(copies: VUs, during: DURATION)
+            Simulation.ConstantVUs(VUs, duration: DURATION)
         );
 
         NBomberRunner

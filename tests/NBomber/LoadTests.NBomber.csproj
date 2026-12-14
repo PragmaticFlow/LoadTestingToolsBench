@@ -7,11 +7,13 @@
     <Nullable>enable</Nullable>
     <ServerGarbageCollection>true</ServerGarbageCollection>
     <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+    <!-- DATAS: Server GC adapts the number of heaps to the load (1 = on) -->
+    <GarbageCollectionAdaptationMode>1</GarbageCollectionAdaptationMode>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="NBomber" Version="6.4.1" />
-    <PackageReference Include="NBomber.Http" Version="6.2.0" />
+    <PackageReference Include="NBomber" Version="6.8.0-beta.6" />
+    <PackageReference Include="NBomber.Http" Version="7.1.0-beta.0" />
     <PackageReference Include="NBomber.WebSockets" Version="0.1.2" />
   </ItemGroup>
 
