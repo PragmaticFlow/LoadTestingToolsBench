@@ -20,6 +20,21 @@ if ! command -v k6 >/dev/null; then
 fi
 apt-get install -y -qq k6 >/dev/null
 
+echo "==> JMeter (on JDK 21: the Groovy 3 in JMeter 5.6.3 does not run on JDK 25)"
+apt-get install -y -qq openjdk-21-jre-headless >/dev/null
+JMETER_VERSION="${JMETER_VERSION:-5.6.3}"
+if [ "$(cat /opt/jmeter/.version 2>/dev/null)" != "$JMETER_VERSION" ]; then
+  TGZ="apache-jmeter-$JMETER_VERSION.tgz"
+  for MIRROR in https://dlcdn.apache.org/jmeter/binaries https://archive.apache.org/dist/jmeter/binaries; do
+    curl -fsSL -o "/tmp/$TGZ" "$MIRROR/$TGZ" && curl -fsSL -o "/tmp/$TGZ.sha512" "$MIRROR/$TGZ.sha512" && break
+  done
+  (cd /tmp && echo "$(awk '{print $1}' "$TGZ.sha512")  $TGZ" | sha512sum -c --quiet -)
+  rm -rf /opt/jmeter && mkdir -p /opt/jmeter
+  tar -xzf "/tmp/$TGZ" -C /opt/jmeter --strip-components=1
+  echo "$JMETER_VERSION" > /opt/jmeter/.version
+  rm -f "/tmp/$TGZ" "/tmp/$TGZ.sha512"
+fi
+
 echo "==> .NET 10 SDK"
 if ! /usr/share/dotnet/dotnet --list-sdks 2>/dev/null | grep -q '^10\.'; then
   curl -fsSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh
@@ -61,4 +76,5 @@ echo "k6:      $(k6 version | head -1)"
 echo "locust:  $("$BENCH/tests/Locust/.venv/bin/locust" --version 2>&1 | head -1)"
 echo "java:    $(java -version 2>&1 | head -1)"
 echo "maven:   $(mvn -v 2>/dev/null | head -1)"
+echo "jmeter:  $(cat /opt/jmeter/.version) on $(ls -d /usr/lib/jvm/java-21-openjdk-* | head -1)"
 echo "dotnet:  $(dotnet --version)"

@@ -2,7 +2,7 @@
 # Runs one benchmark on the load generator droplet and keeps its results.
 #
 # Usage:
-#   BASE_URL=http://<target-api-host>:5000 /opt/bench/run.sh <k6|locust|gatling|nbomber|nbomber-ws>
+#   BASE_URL=http://<target-api-host>:5000 /opt/bench/run.sh <k6|locust|gatling|jmeter|nbomber|nbomber-ws>
 #
 # Env vars:
 #   BASE_URL          required: the TargetApi URL (use the private VPC address of the API droplet)
@@ -14,7 +14,7 @@
 # Results: /opt/bench/results/<tool>-<UTC timestamp>/ (console.log + the tool's own reports)
 set -euo pipefail
 
-TOOL="${1:?usage: run.sh <k6|locust|gatling|nbomber|nbomber-ws>}"
+TOOL="${1:?usage: run.sh <k6|locust|gatling|jmeter|nbomber|nbomber-ws>}"
 BENCH=/opt/bench
 T="$BENCH/tests"
 
@@ -45,6 +45,7 @@ case "$TOOL" in
   k6)         MEM_PARTS=("k6=^k6 run") ;;
   locust)     MEM_PARTS=("locust=locust -f locustfile.py") ;;
   gatling)    MEM_PARTS=("gatling=io.gatling.app.Gatling" "maven=plexus-classworlds") ;;
+  jmeter)     MEM_PARTS=("jmeter=ApacheJMeter.jar") ;;
   nbomber*)   MEM_PARTS=("nbomber=LoadTests.NBomber.dll") ;;
 esac
 mem_sample() {
@@ -63,7 +64,8 @@ mem_sample() {
 }
 ( while true; do mem_sample; sleep 2; done ) > "$OUT/mem.log" 2>/dev/null &
 MEM_PID=$!
-trap 'kill $VMSTAT_PID $MEM_PID 2>/dev/null || true' EXIT
+stop_sampling() { kill $VMSTAT_PID $MEM_PID 2>/dev/null || true; }
+trap stop_sampling EXIT
 
 mem_summary() {
   # peak and average over the samples where the tool was running
@@ -90,6 +92,18 @@ case "$TOOL" in
     rm -rf target/gatling
     mvn -B -q gatling:test 2>&1 | tee -a "$LOG"
     cp -r target/gatling "$OUT/"
+    ;;
+  jmeter)
+    # JMeter 5.6.3 runs on JDK 21: its Groovy 3 does not run on JDK 25 (the JVM exits at test start)
+    export JAVA_HOME="$(ls -d /usr/lib/jvm/java-21-openjdk-* | head -1)"
+    JM=(-q "$T/JMeter/bench.properties")
+    /opt/jmeter/bin/jmeter -n -t "$T/JMeter/users.jmx" "${JM[@]}" \
+      -l "$OUT/results.jtl" -j "$OUT/jmeter.log" 2>&1 | tee -a "$LOG"
+    # the HTML report (percentiles: report/statistics.json) is made after the test;
+    # stop the CPU/memory sampling first, so that it does not count
+    stop_sampling
+    echo "making the HTML report..." | tee -a "$LOG"
+    /opt/jmeter/bin/jmeter -g "$OUT/results.jtl" "${JM[@]}" -o "$OUT/report" -j "$OUT/report.log" >/dev/null 2>&1
     ;;
   nbomber|nbomber-ws)
     # NBomber writes ./reports relative to the working directory

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Copies tests/ to a load generator droplet (/opt/bench) and installs
-# Gatling (JDK 25 + Maven), k6, Locust and NBomber (.NET 10 SDK) there.
+# Gatling (JDK 25 + Maven), JMeter (JDK 21), k6, Locust and NBomber (.NET 10 SDK) there.
 # Run it again after you change the tests: it syncs them and rebuilds.
 #
 # Usage:
@@ -23,10 +23,10 @@ rm -rf "$STAGE"
 mkdir -p "$STAGE"
 tar -C "$ROOT" -cf - \
   --exclude='bin' --exclude='obj' --exclude='target' --exclude='.venv' --exclude='__pycache__' \
-  --exclude='reports' tests | tar -C "$STAGE" -xf -
+  --exclude='reports' --exclude='tests/JMeter/results' tests | tar -C "$STAGE" -xf -
 cp "$ROOT/deploy/loadgen/install-tools.sh" "$ROOT/deploy/loadgen/run.sh" "$STAGE/"
 # LF line endings for everything that runs on Linux
-find "$STAGE" -type f \( -name '*.sh' -o -name '*.py' -o -name '*.js' -o -name '*.txt' \) -exec sed -i 's/\r$//' {} +
+find "$STAGE" -type f \( -name '*.sh' -o -name '*.py' -o -name '*.js' -o -name '*.txt' -o -name '*.properties' \) -exec sed -i 's/\r$//' {} +
 tar -czf "$OUT/loadgen.tar.gz" -C "$STAGE" .
 
 SSH_OPTS=(-o StrictHostKeyChecking=accept-new -o ConnectTimeout=15 -o ServerAliveInterval=30)
@@ -52,4 +52,4 @@ ssh "${SSH_OPTS[@]}" "$USER_NAME@$HOST" '
   bash /opt/bench/install-tools.sh
 ' < "$OUT/loadgen.tar.gz"
 
-echo "==> Done. Run a benchmark with:  ssh $USER_NAME@$HOST BASE_URL=http://<target-api-host>:5000 /opt/bench/run.sh <k6|locust|gatling|nbomber|nbomber-ws>"
+echo "==> Done. Run a benchmark with:  ssh $USER_NAME@$HOST BASE_URL=http://<target-api-host>:5000 /opt/bench/run.sh <k6|locust|gatling|jmeter|nbomber|nbomber-ws>"

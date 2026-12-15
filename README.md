@@ -1,11 +1,11 @@
 # LoadTesting Tools Bench
 
-A head-to-head benchmark of four load testing tools, **NBomber, Gatling, Locust and k6**. Each tool runs the
-same HTTP scenario against the same .NET API on the same cloud hardware, and we measure how much load each
-tool can generate and what that costs in CPU and RAM on the load generator.
+A benchmark of four load testing tools: **NBomber, Gatling, Locust and k6**. Each tool runs the same HTTP
+scenario against the same .NET API on the same cloud machines. We measure how many requests per second each
+tool can generate, and how much CPU and RAM it needs to do it.
 
-All tools are on their latest release (December 2026). Each tool ran alone, with the target API restarted
-before every run. Every run finished with **0 failed requests and all response checks passing**.
+Each tool ran on its own, and we restarted the API before every run. All runs finished with
+**0 failed requests**, and every response check passed.
 
 ## Results at a glance
 
@@ -31,29 +31,29 @@ before every run. Every run finished with **0 failed requests and all response c
 
 ### Key findings
 
-- **NBomber generated the most requests per second at every response size.** Gatling came close: 96%, 99%
-  and 90% of NBomber's throughput for the small, medium and large response. Locust reached 19–41% and k6
-  18–23%.
-- **In the NBomber and Gatling runs, the target API was the limit.** The API ran at 91–97% CPU. NBomber
-  still had spare CPU on the load generator (it used 90%, 71% and 57% of it), so its real maximum is higher
-  than these numbers show. To measure it, give the target API more CPU than the load generator.
-- **k6 and Locust were limited by their own CPU use.** They used 99% of the load generator's CPU while the API
-  ran at only 45–57%. Their throughput shows how much JavaScript (k6) and Python (Locust) work fits on
-  4 vCPUs.
-- **CPU per request:** Gatling uses the least CPU per request for the small response (72 µs, NBomber 78 µs).
-  As the payload grows, its cost grows faster than NBomber's: 161 µs against 124 µs for the medium response,
-  398 µs against 211 µs for the large one. k6 uses the most CPU per request at every size.
-- **Latency:** NBomber has the lowest p99 at every size. Gatling's median is about the same as NBomber's, but
-  its maximum is 865–1,503 ms in every run.
-- **Memory:** Locust uses the least RAM (100–127 MB for 5 processes), then NBomber (171–181 MB), k6
-  (533–551 MB) and Gatling (588–643 MB, including ~175 MB for the Maven JVM that starts it).
-- **The results repeat.** We ran the full matrix twice. Each tool's throughput in the second round is within
-  ±4.5% of the first round.
+- **NBomber had the highest throughput at every response size.** Gatling was close behind: 96%, 99% and 90%
+  of NBomber's req/s for the small, medium and large responses. Locust reached 19–41% of NBomber, k6 18–23%.
+- **NBomber and Gatling were limited by the API, not by themselves.** The API was at 91–97% CPU in their
+  runs. NBomber still had some CPU left on the load generator (it used 90%, 71% and 57%), so it can go higher
+  than shown here. To find its real limit, the API needs a bigger machine than the load generator.
+- **k6 and Locust were limited by their own CPU.** They maxed out the load generator (99% CPU) while the API
+  sat at 45–57%. Their numbers show how much JavaScript (k6) and Python (Locust) work fits on 4 vCPUs.
+- **CPU per request:** Gatling is the cheapest for the small response (72 µs vs NBomber's 78 µs). As the
+  payload grows, Gatling's cost grows faster: 161 µs vs 124 µs for medium, 398 µs vs 211 µs for large. k6 is
+  the most expensive at every size.
+- **Latency:** NBomber has the lowest p99 at every size, even though its timer also covers the client's JSON
+  work and the others' timers don't. Gatling's median matches NBomber's, but its max latency was
+  865–1,503 ms in every run. In a closed model, latency mostly follows throughput and doesn't tell you how
+  fast the API is (see [Limitations](#limitations)).
+- **Memory:** Locust uses the least (100–127 MB across 5 processes), then NBomber (171–181 MB), k6
+  (533–551 MB) and Gatling (588–643 MB, of which ~175 MB is the Maven JVM that launches it).
+- **The results are stable.** We ran everything twice, and each tool's throughput changed by 4.5% or less
+  between rounds.
 
 ## Detailed results
 
-500 virtual users, 3 minutes, gzip on, one tool at a time. Latency is the tool's own measurement of
-each HTTP request.
+All runs: closed workload model, 500 virtual users, 3 minutes, gzip on, one tool at a time. Latency is what
+each tool reports for a single HTTP request.
 
 #### Small: ~1.3 KB response (no `byte[]` data)
 
@@ -82,25 +82,24 @@ each HTTP request.
 | Locust | **4,474** | 41% | 63 ms | 88 ms | 100 ms | 311 ms | 127 MB | 99% | 885 µs | 49% | 807,119 | 0 |
 | k6 | **2,456** | 23% | 155 ms | 279 ms | 374 ms | 840 ms | 535 MB | 99% | 1,612 µs | 50% | 442,442 | 0 |
 
-¹ Gatling runs in two JVMs: the JVM that runs the simulation (423 / 412 / 469 MB) and the Maven JVM that
-starts it (172 / 184 / 174 MB). If you start Gatling without Maven, only the first one counts.
+¹ Gatling runs as two JVMs: the one that runs the simulation (423 / 412 / 469 MB) and the Maven JVM that
+launches it (172 / 184 / 174 MB). If you start Gatling without Maven, only the first one counts.
 
 **What the columns mean**
 
-- **Req/s**: HTTP requests per second, POST and GET together, as reported by the tool.
-- **RAM peak (PSS)**: the highest memory use of the tool's own processes, sampled every 2 s. PSS divides
-  memory that processes share between them, so the Locust master and its 4 workers are not counted
-  several times.
-- **Load generator CPU**: average CPU use of the whole load generator droplet during the run.
-- **CPU per request**: load generator CPU time for each request: average CPU use × 4 vCPUs ÷ req/s. This shows
-  how efficient a tool is, whatever the API's speed.
-- **Target API CPU**: average CPU use of the API droplet during the run. When it is above 90%, the API limits
-  the result, not the tool.
+- **Req/s**: HTTP requests per second as reported by the tool, POST and GET combined.
+- **RAM peak (PSS)**: peak memory of the tool's processes, sampled every 2 s. PSS splits shared memory between
+  the processes that share it, so Locust's master and 4 workers aren't counted several times.
+- **Load generator CPU**: average CPU of the whole load generator machine during the run.
+- **CPU per request**: CPU time the load generator spent per request (average CPU × 4 vCPUs ÷ req/s). This is
+  the tool's efficiency, no matter how fast the API is.
+- **Target API CPU**: average CPU of the API machine during the run. Above 90%, the API was the bottleneck,
+  not the tool.
 
 #### Connections: long-lived HTTP/1.1 keep-alive
 
-Every tool opened **one TCP connection per virtual user and reused it for the whole run**: 500 virtual users,
-500 connections, open from start to end. All requests used **HTTP/1.1**; no tool used HTTP/2.
+Every tool opened **one TCP connection per virtual user and kept it for the whole run**: 500 users,
+500 connections. All traffic was **HTTP/1.1**; none of the tools used HTTP/2.
 
 | Tool | New TCP connections to the API (small / medium / large) | Open connections during the run | HTTP version |
 |---|---|---|---|
@@ -109,18 +108,19 @@ Every tool opened **one TCP connection per virtual user and reused it for the wh
 | Locust | 502 / 502 / 502 | 500 | HTTP/1.1 |
 | k6 | 504 / 504 / 515 | 500 | HTTP/1.1 |
 
-The two connections above 500 are the API status checks that `run.sh` sends before and after each run.
-k6 reopened 2–13 connections per run.
+The two extra connections are the API status checks that `run.sh` makes before and after each run. k6 also
+reconnected 2–13 times per run.
 
-How we measured on the API droplet:
+How we measured it on the API machine:
 
-- **New connections**: an `iptables` rule counted the SYN packets to port 5000.
-- **Open connections**: `ss` counted the established connections every 5 s.
-- **HTTP version**: a 2-second `tcpdump` in each run captured the request lines (`POST /api/users HTTP/1.1`).
+- **New connections**: an `iptables` rule counted SYN packets to port 5000.
+- **Open connections**: `ss` counted established connections every 5 s.
+- **HTTP version**: a 2-second `tcpdump` during each run captured the request lines
+  (`POST /api/users HTTP/1.1`).
 
 #### Repeatability
 
-Each tool's req/s in the first and second round of the full matrix:
+Req/s for each tool in round 1 and round 2:
 
 | Tool | Small: round 1 → round 2 | Medium | Large |
 |---|---|---|---|
@@ -129,7 +129,7 @@ Each tool's req/s in the first and second round of the full matrix:
 | Locust | 8,363 → 8,529 (+2.0%) | 6,588 → 6,832 (+3.7%) | 4,438 → 4,474 (+0.8%) |
 | k6 | 8,090 → 8,078 (-0.2%) | 4,584 → 4,760 (+3.8%) | 2,432 → 2,456 (+1.0%) |
 
-The tables and charts use round 2, which also measured RAM.
+The tables and charts above use round 2, because that's the round where we also measured RAM.
 
 ## Test setup
 
@@ -143,9 +143,9 @@ The tables and charts use round 2, which also measured RAM.
 | OS | Ubuntu 24.04.5 LTS, kernel 6.8 | Ubuntu 24.04.5 LTS, kernel 6.8 |
 | Network | private VPC between the droplets | private VPC between the droplets |
 
-The network was not a limit: the busiest run moved ~160 MB/s (~1.3 Gbit/s) in each direction. Both droplets
-have the same network tuning (`somaxconn`, `ip_local_port_range`, `tcp_tw_reuse`, file limits).
-See [deploy/install.sh](deploy/install.sh) and [deploy/loadgen/install-tools.sh](deploy/loadgen/install-tools.sh).
+The network wasn't a bottleneck: the busiest run moved about 160 MB/s (1.3 Gbit/s) each way. Both machines
+got the same network tuning (`somaxconn`, `ip_local_port_range`, `tcp_tw_reuse`, file limits). See
+[deploy/install.sh](deploy/install.sh) and [deploy/loadgen/install-tools.sh](deploy/loadgen/install-tools.sh).
 
 ### Tools and runtimes
 
@@ -156,36 +156,36 @@ See [deploy/install.sh](deploy/install.sh) and [deploy/loadgen/install-tools.sh]
 | **Locust** | 2.48.0, `FastHttpUser` | Python 3.12.3 | `--processes -1`: 1 master and 4 workers, one per vCPU |
 | **k6** | 2.4.0 | Go-based binary, scripts in JavaScript | `constant-vus` executor |
 
-All versions were the latest releases on Maven Central, PyPI, NuGet and GitHub when we ran the tests.
-NBomber prints at the end of each run that this version is free only for personal use; use in an organization
-needs a license.
+All versions were the latest available on Maven Central, PyPI, NuGet and GitHub when we ran the tests
+(December 2026). NBomber prints a notice at the end of each run: this version is free for personal use only,
+and organizations need a license.
 
 ### Target API
 
 [src/TargetApi](src/TargetApi) is a minimal ASP.NET Core API on **.NET 10** (runtime 10.0.15, self-contained
-linux-x64), Kestrel, running as a systemd service. Gzip response compression is on (`GZIP=true`,
+linux-x64), running on Kestrel as a systemd service. Gzip response compression is on (`GZIP=true`,
 `CompressionLevel.Fastest`).
 
 | Endpoint | What it does |
 |---|---|
-| `POST /api/users` | Takes a JSON array of users. Keeps the first array it gets in memory and returns `200 OK` with an empty body. |
+| `POST /api/users` | Accepts a JSON array of users, keeps the first array it gets in memory and returns `200 OK` with an empty body. |
 | `GET /api/users` | Returns the stored array of 20 users as JSON, gzip-compressed if the client sends `Accept-Encoding: gzip`. |
-| `GET /api/stats` | Returns the request counter, used before and after each run. |
+| `GET /api/stats` | Returns the request counter. `run.sh` calls it before and after each run. |
 
 ### Scenario
 
-Each virtual user runs this loop for 3 minutes on its own keep-alive connection, with no pause between
+Each virtual user repeats this loop for 3 minutes, on its own keep-alive connection, with no pause between
 iterations:
 
-1. **POST `/api/users`** with a JSON array of 20 users. Each user is `{id, name, email, data}`; `data` is a
-   `byte[]` of random bytes, created once at startup, and the tool **base64-encodes it into the JSON on every
+1. **POST `/api/users`** with a JSON array of 20 users. Each user is `{id, name, email, data}`, where `data` is
+   a `byte[]` of random bytes generated once at startup. The tool **base64-encodes it into the JSON on every
    request**. Check: status 200.
-2. **GET `/api/users`**, sent with `Accept-Encoding: gzip`. The tool **decompresses the gzip body, parses the
-   whole JSON and base64-decodes every `data` field back to bytes**. Check: status 200 and exactly 20 users.
+2. **GET `/api/users`** with `Accept-Encoding: gzip`. The tool **decompresses the body, parses the full JSON
+   and base64-decodes every `data` field**. Checks: status 200 and exactly 20 users.
 
-So every tool does the same real client work on every iteration: serialize JSON, base64-encode, decompress
-gzip, parse JSON and base64-decode. The test measures the tools' runtimes (JavaScript in k6, Python in
-Locust, the JVM in Gatling, .NET in NBomber), not only their HTTP clients.
+So every tool does real client-side work on each iteration: JSON serialization, base64 encoding, gzip
+decompression, JSON parsing and base64 decoding. The test measures the tool's runtime (JavaScript in k6,
+Python in Locust, the JVM in Gatling, .NET in NBomber), not just its HTTP client.
 
 | Response size | `data` per user | `byte[]` per response | JSON body | On the wire with gzip |
 |---|---|---|---|---|
@@ -193,26 +193,37 @@ Locust, the JVM in Gatling, .NET in NBomber), not only their HTTP clients.
 | Medium | 256 B | 5 KB | 8.2 KB (8,174 B) | 7.2 KB (7,174 B) |
 | Large | 1 KB | 20 KB | 28.7 KB (28,654 B) | 27.7 KB (27,673 B) |
 
-The POST body is the same JSON array, so requests and responses are about the same size (the POST body is
-not compressed). Gzip shrinks the small response by 78%, because the names and e-mail addresses repeat. The
-random bytes barely compress, so gzip saves only 12% and 3% on the medium and large responses, but it still
-costs CPU on both sides, as it would for already compressed data such as images.
+The POST body is the same JSON array (not compressed), so requests and responses are about the same size.
+Gzip shrinks the small response by 78% because the names and emails repeat a lot. Random bytes hardly
+compress, so gzip saves only 12% and 3% on the medium and large responses, but it still costs CPU on both
+sides, just as it would with images or other already compressed data.
 
-Load model: **500 virtual users from the first second** (no warm-up, no ramp-up), for **180 seconds**.
+**Load model: closed, 500 virtual users from the first second** (no warm-up, no ramp-up), for
+**180 seconds**. In a closed model the number of users is fixed, and each user sends its next request only
+after the previous one completes. So the tool doesn't set the request rate: it's whatever the tool and the
+API manage together. A slower response means fewer requests per second, and there are never more than 500
+requests in flight.
 
 ## Limitations
 
-- **The target API was the limit in the NBomber and Gatling runs** (91–97% API CPU). The difference between
-  these two tools is probably larger than the numbers show.
-- **The latency of k6 and Locust includes waiting on the client.** With the load generator at 99% CPU, part of
-  each response time is the request waiting inside the tool, not time on the API.
-- **Locust's percentiles are approximate.** Locust stores response times rounded (to 10 ms above 100 ms).
-- **JIT and startup are part of the result.** There is no warm-up, so Gatling's JVM and NBomber's .NET runtime
-  compile code during the first seconds of the run. This is a likely cause of Gatling's high max latency; we did
-  not investigate it further.
-- **One machine size.** All results are for 4 vCPU droplets. On a machine with many more cores, such as a
-  developer laptop, the load generator's CPU is not the limit, and the ranking can change.
-- **Each configuration ran twice** (see *Repeatability*). The results match within ±4.5%.
+- **NBomber and Gatling hit the API's limit** (91–97% API CPU), so their req/s shows what the API could
+  handle, not the most each tool can generate. To compare these two, CPU per request is the better number.
+- **Latency isn't the API's response time.** In a closed model with no pauses, each of the 500 users is
+  always either sending a request or preparing the next one, and requests queue up in the API, in the tool,
+  or both. The median comes out close to 500 ÷ req/s (NBomber, small: 500 ÷ 45,934 = 10.9 ms vs a p50 of
+  10.0 ms), so higher throughput automatically means lower latency. All four tools add some of that wait
+  themselves: NBomber used 57–90% of the load generator's CPU, Gatling 79–97%, k6 and Locust 99%.
+- **The tools time different things.** NBomber times the whole step, so its latency includes the client's
+  JSON and base64 work (serializing before the POST, parsing after the GET). Gatling, k6 and Locust time only
+  the HTTP request: they build the body before the timer starts and parse the response after it stops. You
+  can see this in Locust's numbers: its small-response p99 (50 ms) is below 500 ÷ req/s (58.6 ms).
+- **Locust's percentiles are approximate.** Locust rounds the response times it stores (to 10 ms above
+  100 ms).
+- **JIT and startup are included.** There's no warm-up, so Gatling's JVM and NBomber's .NET runtime compile
+  code during the first seconds of the run. That's a likely cause of Gatling's high max latency, but we
+  didn't dig further.
+- **Only one machine size.** All results are from 4 vCPU droplets. With more cores, CPU may stop being the
+  limit for k6 and Locust, and the ranking can change.
 
 ## Repository layout
 
@@ -220,15 +231,16 @@ Load model: **500 virtual users from the first second** (no warm-up, no ramp-up)
 |---|---|
 | [src/TargetApi](src/TargetApi) | The target API |
 | [tests/NBomber](tests/NBomber), [tests/Gatling](tests/Gatling), [tests/Locust](tests/Locust), [tests/k6](tests/k6) | The same scenario for each tool |
+| [tests/JMeter](tests/JMeter) | The same scenario for Apache JMeter 5.6.3 (not in the results yet) |
 | [deploy/deploy.sh](deploy/deploy.sh) | Publishes the API (self-contained linux-x64) and installs it on a droplet as a systemd service |
-| [deploy/deploy-loadgen.sh](deploy/deploy-loadgen.sh) | Copies the tests to the load generator and installs JDK 25 + Maven, k6, Python + Locust and the .NET 10 SDK |
+| [deploy/deploy-loadgen.sh](deploy/deploy-loadgen.sh) | Copies the tests to the load generator and installs JDK 25 + Maven, JDK 21 + JMeter, k6, Python + Locust and the .NET 10 SDK |
 | [deploy/loadgen/run.sh](deploy/loadgen/run.sh) | Runs one benchmark and saves its logs, CPU and memory samples |
 | [results/charts](results/charts) | The charts in this README, light and dark versions |
 
 ## How to reproduce
 
-You need two Ubuntu 24.04 droplets in the same VPC and SSH access as root. Run the deploy scripts from Git
-Bash or any Linux/macOS shell, with the .NET 10 SDK installed locally.
+You need two Ubuntu 24.04 droplets in the same VPC, with root SSH access. Run the deploy scripts from Git
+Bash or any Linux/macOS shell; you also need the .NET 10 SDK on your machine.
 
 ```bash
 # 1. Target API: build, copy and start as a systemd service on port 5000
@@ -246,7 +258,7 @@ ssh root@<loadgen-droplet-public-ip> \
   'BASE_URL=http://<api-droplet-private-ip>:5000 VUS=500 USER_DATA_SIZE=256 /opt/bench/run.sh nbomber'
 ```
 
-`run.sh` takes `k6`, `locust`, `gatling` or `nbomber`, and these environment variables:
+`run.sh` takes `k6`, `locust`, `gatling`, `jmeter` or `nbomber`, plus these environment variables:
 
 | Variable | Meaning | Default |
 |---|---|---|
@@ -256,8 +268,8 @@ ssh root@<loadgen-droplet-public-ip> \
 | `USER_DATA_SIZE` | Random bytes in `data` per user; a response has 20 users | 0 |
 | `LOCUST_PROCESSES` | Locust worker processes; `-1` = one per CPU (used in these results) | 1 |
 
-Each run writes its results to `/opt/bench/results/<tool>-<timestamp>/` on the load generator: the tool's
-console output and reports, CPU samples (`vmstat.log`) and the tool's memory samples (`mem.log`).
+Each run saves its results on the load generator in `/opt/bench/results/<tool>-<timestamp>/`: the console
+output, the tool's own reports, CPU samples (`vmstat.log`) and memory samples (`mem.log`).
 
-The deploy scripts use your SSH key. If the droplets only accept a password, set it in the `DEPLOY_PASSWORD`
-environment variable for the command; do not commit it.
+The deploy scripts use your SSH key. If your droplets only accept a password, put it in the
+`DEPLOY_PASSWORD` environment variable for the command, and don't commit it.

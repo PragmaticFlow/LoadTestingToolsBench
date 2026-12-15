@@ -439,3 +439,6 @@ target/
 
 # TargetApi deploy bundle
 deploy/out/
+
+# JMeter results (tests/JMeter/run.sh)
+tests/JMeter/results/
