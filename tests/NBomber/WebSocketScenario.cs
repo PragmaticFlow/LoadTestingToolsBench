@@ -8,9 +8,11 @@ using WebSocket = NBomber.WebSockets.WebSocket;
 
 public class WebSocketScenario
 {
-    // the target: set with env var BASE_URL (http://host:port), default http://localhost:5000
-    static readonly string WS_URL =
-        (Environment.GetEnvironmentVariable("BASE_URL") ?? "http://localhost:5000").Replace("http", "ws") + "/ws";
+    // the target: set with env var BASE_URL (http://host:port), default http://localhost:5000.
+    // Several TargetApi hosts: a comma-separated list, e.g. http://10.0.0.2:5000,http://10.0.0.3:5000
+    static readonly string[] WS_URLS = TargetUrls.Parse(Environment.GetEnvironmentVariable("BASE_URL"))
+        .Select(url => url.Replace("http", "ws") + "/ws")
+        .ToArray();
     const int USERS_PER_REQUEST = 20;
     // the number of virtual users: set with env var VUS, default 300
     static readonly int VUs = int.Parse(Environment.GetEnvironmentVariable("VUS") ?? "300");
@@ -29,6 +31,8 @@ public class WebSocketScenario
         var scenario = Scenario.Create("ws_echo_scenario", async ctx =>
         {
             var id = ctx.ScenarioInfo.InstanceNumber;
+            // each VU always connects to the same host: VU number modulo the number of hosts
+            var wsUrl = TargetUrls.ForVu(WS_URLS, id);
             var ws = sockets.GetOrAdd(id, _ => new WebSocket(new WebSocketConfig()));
 
             if (ws.Client.State != WebSocketState.Open)
@@ -44,7 +48,7 @@ public class WebSocketScenario
                         sockets[id] = ws;
                     }
 
-                    await ws.Connect(WS_URL);
+                    await ws.Connect(wsUrl);
                     return Response.Ok();
                 });
             }

@@ -7,8 +7,9 @@ using NBomber.Http.CSharp;
 
 public class HttpScenario
 {
-    // the target: set with env var BASE_URL, default http://localhost:5000
-    static readonly string BASE_URL = Environment.GetEnvironmentVariable("BASE_URL") ?? "http://localhost:5000";
+    // the target: set with env var BASE_URL, default http://localhost:5000.
+    // Several TargetApi hosts: a comma-separated list, e.g. http://10.0.0.2:5000,http://10.0.0.3:5000
+    static readonly string[] BASE_URLS = TargetUrls.Parse(Environment.GetEnvironmentVariable("BASE_URL"));
     const int USERS_PER_REQUEST = 20;
     // the number of virtual users: set with env var VUS, default 300
     static readonly int VUs = int.Parse(Environment.GetEnvironmentVariable("VUS") ?? "300");
@@ -39,11 +40,14 @@ public class HttpScenario
 
         var scenario = Scenario.Create("users_scenario", async context =>
         {
-            var httpClient = GetClient(context.ScenarioInfo.InstanceNumber);
+            var vuId = context.ScenarioInfo.InstanceNumber;
+            var httpClient = GetClient(vuId);
+            // each VU always sends to the same host: VU number modulo the number of hosts
+            var baseUrl = TargetUrls.ForVu(BASE_URLS, vuId);
 
             await Step.Run("post_users", context, async () =>
             {
-                var request = Http.CreateRequest("POST", $"{BASE_URL}/api/users")
+                var request = Http.CreateRequest("POST", $"{baseUrl}/api/users")
                     .WithJsonBody(users);
 
                 return await httpClient.SendRequest(request);
@@ -51,7 +55,7 @@ public class HttpScenario
 
             await Step.Run("get_users", context, async () =>
             {
-                var request = Http.CreateRequest("GET", $"{BASE_URL}/api/users");
+                var request = Http.CreateRequest("GET", $"{baseUrl}/api/users");
 
                 // deserializes the full response body; the base64 Data field is decoded to byte[]
                 var response = await httpClient.SendRequest<User[]>(request);

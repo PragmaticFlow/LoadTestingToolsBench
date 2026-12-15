@@ -5,6 +5,7 @@ import io.gatling.javaapi.core.*;
 import io.gatling.javaapi.http.*;
 
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.IntStream;
@@ -14,8 +15,14 @@ import static io.gatling.javaapi.http.HttpDsl.*;
 
 public class UsersSimulation extends Simulation {
 
-    private static final String BASE_URL =
-        System.getenv().getOrDefault("BASE_URL", "http://localhost:5000");
+    // the target: set with env var BASE_URL, default http://localhost:5000.
+    // Several TargetApi hosts: a comma-separated list, e.g. http://10.0.0.2:5000,http://10.0.0.3:5000
+    private static final List<String> BASE_URLS =
+        Arrays.stream(System.getenv().getOrDefault("BASE_URL", "http://localhost:5000").split(","))
+            .map(String::trim)
+            .filter(url -> !url.isEmpty())
+            .map(url -> url.replaceAll("/+$", ""))
+            .toList();
 
     private static final int USERS_PER_REQUEST = 20;
     // the number of virtual users: set with env var VUS, default 300
@@ -52,7 +59,8 @@ public class UsersSimulation extends Simulation {
     }
 
     HttpProtocolBuilder httpProtocol = http
-        .baseUrl(BASE_URL)
+        // each VU picks one URL when it starts (round-robin over the VUs) and keeps it for the whole test
+        .baseUrls(BASE_URLS)
         .acceptHeader("application/json")
         // gzip is used only when TargetApi runs with --gzip=true; Gatling decompresses the response body
         .acceptEncodingHeader("gzip")

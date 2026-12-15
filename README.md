@@ -262,11 +262,23 @@ ssh root@<loadgen-droplet-public-ip> \
 
 | Variable | Meaning | Default |
 |---|---|---|
-| `BASE_URL` | The target API URL; use the private VPC address | required |
+| `BASE_URL` | The target API URL; use the private VPC address. For several API droplets, give a comma-separated list (see below) | required |
 | `VUS` | Virtual users | 300 |
 | `DURATION_SEC` | Test duration in seconds | 180 |
 | `USER_DATA_SIZE` | Random bytes in `data` per user; a response has 20 users | 0 |
 | `LOCUST_PROCESSES` | Locust worker processes; `-1` = one per CPU (used in these results) | 1 |
+
+To spread the load over several API droplets, deploy the API to each of them (step 1) and put all their
+private addresses in `BASE_URL`, separated by commas:
+
+```bash
+BASE_URL=http://10.0.0.2:5000,http://10.0.0.3:5000 VUS=500 /opt/bench/run.sh nbomber
+```
+
+Each virtual user picks one host when it starts and sends all its requests to it for the whole run: host
+number = VU number modulo the number of hosts. So the VUs are spread evenly over the hosts, and each VU still
+keeps one keep-alive connection. All tools do the same (Gatling with its `baseUrls`, which assigns the hosts
+round-robin per VU). `run.sh` reads `/api/stats` from every host before and after the run.
 
 Each run saves its results on the load generator in `/opt/bench/results/<tool>-<timestamp>/`: the console
 output, the tool's own reports, CPU samples (`vmstat.log`) and memory samples (`mem.log`).

@@ -1,8 +1,16 @@
 import base64
+import itertools
 import json
 import os
 from locust import FastHttpUser, SequentialTaskSet, LoadTestShape, task
 
+# the target: set with env var BASE_URL, default http://localhost:5000.
+# Several TargetApi hosts: a comma-separated list, e.g. http://10.0.0.2:5000,http://10.0.0.3:5000
+BASE_URLS = [
+    url.strip().rstrip("/")
+    for url in os.environ.get("BASE_URL", "http://localhost:5000").split(",")
+    if url.strip()
+]
 USERS_PER_REQUEST = 20
 # the number of virtual users: set with env var VUS, default 300
 VUS = int(os.environ.get("VUS", "300"))
@@ -56,8 +64,23 @@ class UsersScenario(SequentialTaskSet):
             if len(users) != USERS_PER_REQUEST:
                 response.failure("unexpected number of users")
 
+# the number of the next user in this process
+_user_numbers = itertools.count()
+
 class UsersApiUser(FastHttpUser):
     tasks = [UsersScenario]
+    host = BASE_URLS[0]
+
+    def __init__(self, environment):
+        # each user always sends to the same host: user number modulo the number of hosts.
+        # With --processes, every worker counts its own users; the worker index shifts the start,
+        # so the users of all workers together are spread evenly over the hosts.
+        # (FastHttpUser.__init__ makes the client for self.host, so it is set first.)
+        # Without env var BASE_URL, --host (or the default) is used as before.
+        if "BASE_URL" in os.environ:
+            worker_index = max(getattr(environment.runner, "worker_index", 0), 0)
+            self.host = BASE_URLS[(worker_index + next(_user_numbers)) % len(BASE_URLS)]
+        super().__init__(environment)
 
 class StagesShape(LoadTestShape):
     # no warm-up and no ramp-up: VUS users for DURATION

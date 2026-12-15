@@ -3,7 +3,12 @@ import { check, group } from 'k6';
 import exec from 'k6/execution';
 import encoding from 'k6/encoding';
 
-const BASE_URL = __ENV.BASE_URL || 'http://localhost:5000';
+// the target: set with env var BASE_URL, default http://localhost:5000.
+// Several TargetApi hosts: a comma-separated list, e.g. http://10.0.0.2:5000,http://10.0.0.3:5000
+const BASE_URLS = (__ENV.BASE_URL || 'http://localhost:5000')
+    .split(',')
+    .map((url) => url.trim().replace(/\/+$/, ''))
+    .filter((url) => url.length > 0);
 const USERS_PER_REQUEST = 20;
 // the number of virtual users: set with env var VUS, default 300
 const VUs = parseInt(__ENV.VUS || '300', 10);
@@ -57,15 +62,18 @@ const postHeaders = { 'Content-Type': 'application/json', 'Accept-Encoding': 'gz
 const getHeaders = { 'Accept-Encoding': 'gzip' };
 
 export default function () {
+    // each VU always sends to the same host: VU number modulo the number of hosts
+    // (idInTest starts at 1)
+    const baseUrl = BASE_URLS[(exec.vu.idInTest - 1) % BASE_URLS.length];
 
     group('post_users', function () {
         const payload = usersJson();
-        const res = http.post(`${BASE_URL}/api/users`, payload, { headers: postHeaders });
+        const res = http.post(`${baseUrl}/api/users`, payload, { headers: postHeaders });
         check(res, { 'POST status 200': (r) => r.status === 200 });
     });
 
     group('get_users', function () {
-        const res = http.get(`${BASE_URL}/api/users`, { headers: getHeaders });
+        const res = http.get(`${baseUrl}/api/users`, { headers: getHeaders });
         check(res, {
             'GET status 200': (r) => r.status === 200,
             // deserializes the full response body and decodes the base64 data field

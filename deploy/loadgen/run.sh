@@ -5,7 +5,11 @@
 #   BASE_URL=http://<target-api-host>:5000 /opt/bench/run.sh <k6|locust|gatling|jmeter|nbomber|nbomber-ws>
 #
 # Env vars:
-#   BASE_URL          required: the TargetApi URL (use the private VPC address of the API droplet)
+#   BASE_URL          required: the TargetApi URL (use the private VPC address of the API droplet).
+#                     Several API droplets: a comma-separated list, e.g.
+#                     BASE_URL=http://10.0.0.2:5000,http://10.0.0.3:5000
+#                     Each virtual user always sends to the same host (VU number modulo the number
+#                     of hosts), so the VUs are spread evenly over the hosts.
 #   VUS               virtual users, default 300
 #   DURATION_SEC      test duration, default 180
 #   USER_DATA_SIZE    random bytes per user in the payload, default 0
@@ -31,7 +35,18 @@ mkdir -p "$OUT"
 LOG="$OUT/console.log"
 
 echo "tool=$TOOL BASE_URL=$BASE_URL VUS=$VUS DURATION_SEC=$DURATION_SEC USER_DATA_SIZE=$USER_DATA_SIZE" | tee "$LOG"
-echo "target stats before: $(curl -fsS -m 5 "$BASE_URL/api/stats")" | tee -a "$LOG"
+# every host in BASE_URL (comma-separated)
+IFS=',' read -r -a TARGETS <<< "$BASE_URL"
+target_stats() {
+  local url
+  for url in "${TARGETS[@]}"; do
+    url="${url// /}"; url="${url%/}"
+    if [ -n "$url" ]; then
+      echo "target stats $1 ($url): $(curl -fsS -m 5 "$url/api/stats")" | tee -a "$LOG"
+    fi
+  done
+}
+target_stats before
 
 # load generator CPU/memory every 5 s: shows if the load generator is the bottleneck
 vmstat -n 5 > "$OUT/vmstat.log" &
@@ -83,7 +98,8 @@ case "$TOOL" in
     ;;
   locust)
     cd "$T/Locust"
-    .venv/bin/locust -f locustfile.py --headless --host "$BASE_URL" \
+    # --host is required; locustfile.py picks each user's host from BASE_URL
+    .venv/bin/locust -f locustfile.py --headless --host "${TARGETS[0]// /}" \
       ${LOCUST_PROCESSES:+--processes "$LOCUST_PROCESSES"} \
       --only-summary --csv "$OUT/locust" --html "$OUT/report.html" 2>&1 | tee -a "$LOG"
     ;;
@@ -115,6 +131,6 @@ case "$TOOL" in
     echo "unknown tool: $TOOL" >&2; exit 2 ;;
 esac
 
-echo "target stats after: $(curl -fsS -m 5 "$BASE_URL/api/stats")" | tee -a "$LOG"
+target_stats after
 mem_summary | tee -a "$LOG"
 echo "results: $OUT"

@@ -7,7 +7,9 @@
   or use ./run.sh, which also makes the HTML report.
 
   Settings: env vars (as for the other tools) or -J properties; a -J property wins.
-    BASE_URL        the TargetApi URL, default http://localhost:5000
+    BASE_URL        the TargetApi URL, default http://localhost:5000; several TargetApi hosts:
+                    a comma-separated list, e.g. http://10.0.0.2:5000,http://10.0.0.3:5000
+                    (each VU always sends to the same host: thread number modulo the number of hosts)
     VUS             virtual users, default 300
     DURATION_SEC    test duration in seconds, default 180
     USER_DATA_SIZE  random bytes in the data field of each user (sent as base64), default 0
@@ -87,7 +89,7 @@
           <stringProp name="HTTPSampler.port"></stringProp>
           <stringProp name="HTTPSampler.protocol"></stringProp>
           <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
-          <stringProp name="HTTPSampler.path">${BASE_URL}/api/users</stringProp>
+          <stringProp name="HTTPSampler.path">${TARGET_URL}/api/users</stringProp>
           <stringProp name="HTTPSampler.method">POST</stringProp>
           <boolProp name="HTTPSampler.follow_redirects">false</boolProp>
           <boolProp name="HTTPSampler.auto_redirects">false</boolProp>
@@ -104,6 +106,20 @@
               </elementProp>
             </collectionProp>
           </HeaderManager>
+          <hashTree/>
+          <!-- picks this VU's TargetApi host on its first request; get_users uses it too -->
+          <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="pick target host">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="parameters"></stringProp>
+            <stringProp name="filename"></stringProp>
+            <stringProp name="cacheKey">true</stringProp>
+            <stringProp name="script">// each VU (thread) always sends to the same host: thread number modulo the number of hosts
+if (vars.get('TARGET_URL') == null) {
+    def urls = vars.get('BASE_URL').split(',').collect { it.trim().replaceAll('/+$', '') }.findAll { it }
+    vars.put('TARGET_URL', urls[ctx.getThreadNum() % urls.size()])
+}
+</stringProp>
+          </JSR223PreProcessor>
           <hashTree/>
           <!-- the bytes are made once for the whole test; Jackson encodes them to base64 on every request
                (as NBomber and Gatling do) -->
@@ -159,7 +175,7 @@ vars.put('usersJson', mapper.writeValueAsString(users))
           <stringProp name="HTTPSampler.port"></stringProp>
           <stringProp name="HTTPSampler.protocol"></stringProp>
           <stringProp name="HTTPSampler.contentEncoding"></stringProp>
-          <stringProp name="HTTPSampler.path">${BASE_URL}/api/users</stringProp>
+          <stringProp name="HTTPSampler.path">${TARGET_URL}/api/users</stringProp>
           <stringProp name="HTTPSampler.method">GET</stringProp>
           <boolProp name="HTTPSampler.follow_redirects">false</boolProp>
           <boolProp name="HTTPSampler.auto_redirects">false</boolProp>
