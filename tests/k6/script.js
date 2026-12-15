@@ -5,8 +5,10 @@ import encoding from 'k6/encoding';
 
 const BASE_URL = __ENV.BASE_URL || 'http://localhost:5000';
 const USERS_PER_REQUEST = 20;
-const VUs = 300;
-const DURATION = '3m';
+// the number of virtual users: set with env var VUS, default 300
+const VUs = parseInt(__ENV.VUS || '300', 10);
+// the test duration: set with env var DURATION_SEC, default 3 min
+const DURATION = `${parseInt(__ENV.DURATION_SEC || '180', 10)}s`;
 // random bytes in the data field of each user (sent as base64): set with env var USER_DATA_SIZE, default 0
 const USER_DATA_SIZE = parseInt(__ENV.USER_DATA_SIZE || '0', 10);
 

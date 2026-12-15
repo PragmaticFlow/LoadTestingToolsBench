@@ -18,8 +18,11 @@ public class UsersSimulation extends Simulation {
         System.getenv().getOrDefault("BASE_URL", "http://localhost:5000");
 
     private static final int USERS_PER_REQUEST = 20;
-    private static final int VUs = 300;
-    private static final Duration DURATION = Duration.ofMinutes(3);
+    // the number of virtual users: set with env var VUS, default 300
+    private static final int VUs = Integer.parseInt(System.getenv().getOrDefault("VUS", "300"));
+    // the test duration: set with env var DURATION_SEC, default 3 min
+    private static final Duration DURATION =
+        Duration.ofSeconds(Integer.parseInt(System.getenv().getOrDefault("DURATION_SEC", "180")));
     private static final ObjectMapper objectMapper = new ObjectMapper();
     // random bytes in the data field of each user (sent as base64): set with env var USER_DATA_SIZE, default 0
     private static final int USER_DATA_SIZE =

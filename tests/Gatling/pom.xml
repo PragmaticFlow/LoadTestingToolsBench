@@ -28,6 +28,12 @@
   <build>
     <testSourceDirectory>src/test/java</testSourceDirectory>
     <plugins>
+      <!-- pinned: older Maven versions default to compiler plugin 3.1, which ignores maven.compiler.release -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.14.0</version>
+      </plugin>
       <plugin>
         <groupId>io.gatling</groupId>
         <artifactId>gatling-maven-plugin</artifactId>

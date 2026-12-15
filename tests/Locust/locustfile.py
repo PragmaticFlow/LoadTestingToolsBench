@@ -4,10 +4,12 @@ import os
 from locust import FastHttpUser, SequentialTaskSet, LoadTestShape, task
 
 USERS_PER_REQUEST = 20
-VUS = 300
+# the number of virtual users: set with env var VUS, default 300
+VUS = int(os.environ.get("VUS", "300"))
 # users started per second: all VUS start at once (no ramp-up)
 SPAWN_RATE = VUS
-DURATION = 3 * 60
+# the test duration in seconds: set with env var DURATION_SEC, default 3 min
+DURATION = int(os.environ.get("DURATION_SEC", "180"))
 # random bytes in the data field of each user (sent as base64): set with env var USER_DATA_SIZE, default 0
 USER_DATA_SIZE = int(os.environ.get("USER_DATA_SIZE", "0"))
 

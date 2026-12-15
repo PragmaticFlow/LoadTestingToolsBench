@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="618" viewBox="0 0 880 618" font-family="system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">Throughput</title>
+<desc id="d">Requests per second, higher is better. Small: ~1.3 KB response: NBomber 45,934, Gatling 44,182, Locust 8,529, k6 8,078; Medium: ~8 KB response: NBomber 22,908, Gatling 22,658, Locust 6,832, k6 4,760; Large: ~28 KB response: NBomber 10,811, Gatling 9,742, Locust 4,474, k6 2,456</desc>
+<rect x="0.5" y="0.5" width="879" height="617" rx="8" fill="#ffffff" stroke="rgba(11,11,11,0.10)"/>
+<text x="24" y="42" font-size="18" font-weight="600" fill="#191919">Throughput</text>
+<text x="24" y="64" font-size="13" fill="#666666">Requests per second, higher is better · 500 virtual users · 3 min · 4 vCPU load generator</text>
+<line x1="116.0" y1="88" x2="116.0" y2="566" stroke="#c2c2c2" stroke-width="1"/>
+<text x="116.0" y="584" font-size="12" fill="#666666" text-anchor="middle" style="font-variant-numeric: tabular-nums">0</text>
+<line x1="244.8" y1="88" x2="244.8" y2="566" stroke="#e7e7e7" stroke-width="1"/>
+<text x="244.8" y="584" font-size="12" fill="#666666" text-anchor="middle" style="font-variant-numeric: tabular-nums">10K</text>
+<line x1="373.6" y1="88" x2="373.6" y2="566" stroke="#e7e7e7" stroke-width="1"/>
+<text x="373.6" y="584" font-size="12" fill="#666666" text-anchor="middle" style="font-variant-numeric: tabular-nums">20K</text>
+<line x1="502.4" y1="88" x2="502.4" y2="566" stroke="#e7e7e7" stroke-width="1"/>
+<text x="502.4" y="584" font-size="12" fill="#666666" text-anchor="middle" style="font-variant-numeric: tabular-nums">30K</text>
+<line x1="631.2" y1="88" x2="631.2" y2="566" stroke="#e7e7e7" stroke-width="1"/>
+<text x="631.2" y="584" font-size="12" fill="#666666" text-anchor="middle" style="font-variant-numeric: tabular-nums">40K</text>
+<line x1="760.0" y1="88" x2="760.0" y2="566" stroke="#e7e7e7" stroke-width="1"/>
+<text x="760.0" y="584" font-size="12" fill="#666666" text-anchor="middle" style="font-variant-numeric: tabular-nums">50K</text>
+<text x="24" y="107" font-size="13" font-weight="600" fill="#191919">Small: ~1.3 KB response</text>
+<rect x="24" y="129.0" width="8" height="8" rx="2" fill="#257de0"/>
+<text x="38" y="137.5" font-size="13" fill="#191919">NBomber</text>
+<path d="M116.0,124.0 H703.6 A4,4 0 0 1 707.6,128.0 V138.0 A4,4 0 0 1 703.6,142.0 H116.0 Z" fill="#257de0"><title>NBomber · Small: ~1.3 KB response: 45,934</title></path>
+<text x="713.6" y="137.5" font-size="13" fill="#191919" style="font-variant-numeric: tabular-nums">45,934</text>
+<rect x="24" y="159.0" width="8" height="8" rx="2" fill="#f47230"/>
+<text x="38" y="167.5" font-size="13" fill="#191919">Gatling</text>
+<path d="M116.0,154.0 H681.1 A4,4 0 0 1 685.1,158.0 V168.0 A4,4 0 0 1 681.1,172.0 H116.0 Z" fill="#f47230"><title>Gatling · Small: ~1.3 KB response: 44,182</title></path>
+<text x="691.1" y="167.5" font-size="13" fill="#191919" style="font-variant-numeric: tabular-nums">44,182</text>
+<rect x="24" y="189.0" width="8" height="8" rx="2" fill="#00b894"/>
+<text x="38" y="197.5" font-size="13" fill="#191919">Locust</text>
+<path d="M116.0,184.0 H221.9 A4,4 0 0 1 225.9,188.0 V198.0 A4,4 0 0 1 221.9,202.0 H116.0 Z" fill="#00b894"><title>Locust · Small: ~1.3 KB response: 8,529</title></path>
+<text x="231.9" y="197.5" font-size="13" fill="#191919" style="font-variant-numeric: tabular-nums">8,529</text>
+<rect x="24" y="219.0" width="8" height="8" rx="2" fill="#f2a600"/>
+<text x="38" y="227.5" font-size="13" fill="#191919">k6</text>
+<path d="M116.0,214.0 H216.0 A4,4 0 0 1 220.0,218.0 V228.0 A4,4 0 0 1 216.0,232.0 H116.0 Z" fill="#f2a600"><title>k6 · Small: ~1.3 KB response: 8,078</title></path>
+<text x="226.0" y="227.5" font-size="13" fill="#191919" style="font-variant-numeric: tabular-nums">8,078</text>
+<text x="24" y="271" font-size="13" font-weight="600" fill="#191919">Medium: ~8 KB response</text>
+<rect x="24" y="293.0" width="8" height="8" rx="2" fill="#257de0"/>
+<text x="38" y="301.5" font-size="13" fill="#191919">NBomber</text>
+<path d="M116.0,288.0 H407.1 A4,4 0 0 1 411.1,292.0 V302.0 A4,4 0 0 1 407.1,306.0 H116.0 Z" fill="#257de0"><title>NBomber · Medium: ~8 KB response: 22,908</title></path>
+<text x="417.1" y="301.5" font-size="13" fill="#191919" style="font-variant-numeric: tabular-nums">22,908</text>
+<rect x="24" y="323.0" width="8" height="8" rx="2" fill="#f47230"/>
+<text x="38" y="331.5" font-size="13" fill="#191919">Gatling</text>
+<path d="M116.0,318.0 H403.8 A4,4 0 0 1 407.8,322.0 V332.0 A4,4 0 0 1 403.8,336.0 H116.0 Z" fill="#f47230"><title>Gatling · Medium: ~8 KB response: 22,658</title></path>
+<text x="413.8" y="331.5" font-size="13" fill="#191919" style="font-variant-numeric: tabular-nums">22,658</text>
+<rect x="24" y="353.0" width="8" height="8" rx="2" fill="#00b894"/>
+<text x="38" y="361.5" font-size="13" fill="#191919">Locust</text>
+<path d="M116.0,348.0 H200.0 A4,4 0 0 1 204.0,352.0 V362.0 A4,4 0 0 1 200.0,366.0 H116.0 Z" fill="#00b894"><title>Locust · Medium: ~8 KB response: 6,832</title></path>
+<text x="210.0" y="361.5" font-size="13" fill="#191919" style="font-variant-numeric: tabular-nums">6,832</text>
+<rect x="24" y="383.0" width="8" height="8" rx="2" fill="#f2a600"/>
+<text x="38" y="391.5" font-size="13" fill="#191919">k6</text>
+<path d="M116.0,378.0 H173.3 A4,4 0 0 1 177.3,382.0 V392.0 A4,4 0 0 1 173.3,396.0 H116.0 Z" fill="#f2a600"><title>k6 · Medium: ~8 KB response: 4,760</title></path>
+<text x="183.3" y="391.5" font-size="13" fill="#191919" style="font-variant-numeric: tabular-nums">4,760</text>
+<text x="24" y="435" font-size="13" font-weight="600" fill="#191919">Large: ~28 KB response</text>
+<rect x="24" y="457.0" width="8" height="8" rx="2" fill="#257de0"/>
+<text x="38" y="465.5" font-size="13" fill="#191919">NBomber</text>
+<path d="M116.0,452.0 H251.2 A4,4 0 0 1 255.2,456.0 V466.0 A4,4 0 0 1 251.2,470.0 H116.0 Z" fill="#257de0"><title>NBomber · Large: ~28 KB response: 10,811</title></path>
+<text x="261.2" y="465.5" font-size="13" fill="#191919" style="font-variant-numeric: tabular-nums">10,811</text>
+<rect x="24" y="487.0" width="8" height="8" rx="2" fill="#f47230"/>
+<text x="38" y="495.5" font-size="13" fill="#191919">Gatling</text>
+<path d="M116.0,482.0 H237.5 A4,4 0 0 1 241.5,486.0 V496.0 A4,4 0 0 1 237.5,500.0 H116.0 Z" fill="#f47230"><title>Gatling · Large: ~28 KB response: 9,742</title></path>
+<text x="247.5" y="495.5" font-size="13" fill="#191919" style="font-variant-numeric: tabular-nums">9,742</text>
+<rect x="24" y="517.0" width="8" height="8" rx="2" fill="#00b894"/>
+<text x="38" y="525.5" font-size="13" fill="#191919">Locust</text>
+<path d="M116.0,512.0 H169.6 A4,4 0 0 1 173.6,516.0 V526.0 A4,4 0 0 1 169.6,530.0 H116.0 Z" fill="#00b894"><title>Locust · Large: ~28 KB response: 4,474</title></path>
+<text x="179.6" y="525.5" font-size="13" fill="#191919" style="font-variant-numeric: tabular-nums">4,474</text>
+<rect x="24" y="547.0" width="8" height="8" rx="2" fill="#f2a600"/>
+<text x="38" y="555.5" font-size="13" fill="#191919">k6</text>
+<path d="M116.0,542.0 H143.6 A4,4 0 0 1 147.6,546.0 V556.0 A4,4 0 0 1 143.6,560.0 H116.0 Z" fill="#f2a600"><title>k6 · Large: ~28 KB response: 2,456</title></path>
+<text x="153.6" y="555.5" font-size="13" fill="#191919" style="font-variant-numeric: tabular-nums">2,456</text>
+</svg>

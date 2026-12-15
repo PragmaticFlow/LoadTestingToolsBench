@@ -1,0 +1,19 @@
+[Unit]
+Description=TargetApi (load testing benchmark target)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/targetapi
+ExecStart=/opt/targetapi/TargetApi --urls http://0.0.0.0:5000
+EnvironmentFile=-/etc/default/targetapi
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=DOTNET_gcServer=1
+Environment=DOTNET_TieredPGO=1
+Restart=always
+RestartSec=2
+LimitNOFILE=1048576
+
+[Install]
+WantedBy=multi-user.target

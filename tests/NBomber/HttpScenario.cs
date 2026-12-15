@@ -7,9 +7,11 @@ using NBomber.Http.CSharp;
 
 public class HttpScenario
 {
-    const string BASE_URL = "http://localhost:5000";
+    // the target: set with env var BASE_URL, default http://localhost:5000
+    static readonly string BASE_URL = Environment.GetEnvironmentVariable("BASE_URL") ?? "http://localhost:5000";
     const int USERS_PER_REQUEST = 20;
-    const int VUs = 300;
+    // the number of virtual users: set with env var VUS, default 300
+    static readonly int VUs = int.Parse(Environment.GetEnvironmentVariable("VUS") ?? "300");
 
     // the test duration: set with env var DURATION_SEC, default 3 min
     static readonly TimeSpan DURATION = TimeSpan.FromSeconds(int.Parse(Environment.GetEnvironmentVariable("DURATION_SEC") ?? "180"));

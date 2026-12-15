@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="618" viewBox="0 0 880 618" font-family="system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">Memory used by the load testing tool</title>
+<desc id="d">Peak RAM (PSS) in MB, lower is better. Small: ~1.3 KB response: NBomber 176 MB, Gatling 595 MB, Locust 100 MB, k6 551 MB; Medium: ~8 KB response: NBomber 171 MB, Gatling 588 MB, Locust 106 MB, k6 533 MB; Large: ~28 KB response: NBomber 181 MB, Gatling 643 MB, Locust 127 MB, k6 535 MB</desc>
+<rect x="0.5" y="0.5" width="879" height="617" rx="8" fill="#191919" stroke="rgba(255,255,255,0.10)"/>
+<text x="24" y="42" font-size="18" font-weight="600" fill="#efefef">Memory used by the load testing tool</text>
+<text x="24" y="64" font-size="13" fill="#9c9c9c">Peak RAM (PSS) in MB, lower is better · 500 virtual users · 3 min · 4 vCPU load generator</text>
+<line x1="116.0" y1="88" x2="116.0" y2="566" stroke="#474747" stroke-width="1"/>
+<text x="116.0" y="584" font-size="12" fill="#9c9c9c" text-anchor="middle" style="font-variant-numeric: tabular-nums">0</text>
+<line x1="277.0" y1="88" x2="277.0" y2="566" stroke="#303030" stroke-width="1"/>
+<text x="277.0" y="584" font-size="12" fill="#9c9c9c" text-anchor="middle" style="font-variant-numeric: tabular-nums">200</text>
+<line x1="438.0" y1="88" x2="438.0" y2="566" stroke="#303030" stroke-width="1"/>
+<text x="438.0" y="584" font-size="12" fill="#9c9c9c" text-anchor="middle" style="font-variant-numeric: tabular-nums">400</text>
+<line x1="599.0" y1="88" x2="599.0" y2="566" stroke="#303030" stroke-width="1"/>
+<text x="599.0" y="584" font-size="12" fill="#9c9c9c" text-anchor="middle" style="font-variant-numeric: tabular-nums">600</text>
+<line x1="760.0" y1="88" x2="760.0" y2="566" stroke="#303030" stroke-width="1"/>
+<text x="760.0" y="584" font-size="12" fill="#9c9c9c" text-anchor="middle" style="font-variant-numeric: tabular-nums">800</text>
+<text x="24" y="107" font-size="13" font-weight="600" fill="#efefef">Small: ~1.3 KB response</text>
+<rect x="24" y="129.0" width="8" height="8" rx="2" fill="#338ced"/>
+<text x="38" y="137.5" font-size="13" fill="#efefef">NBomber</text>
+<path d="M116.0,124.0 H253.7 A4,4 0 0 1 257.7,128.0 V138.0 A4,4 0 0 1 253.7,142.0 H116.0 Z" fill="#338ced"><title>NBomber · Small: ~1.3 KB response: 176 MB</title></path>
+<text x="263.7" y="137.5" font-size="13" fill="#efefef" style="font-variant-numeric: tabular-nums">176 MB</text>
+<rect x="24" y="159.0" width="8" height="8" rx="2" fill="#e76624"/>
+<text x="38" y="167.5" font-size="13" fill="#efefef">Gatling</text>
+<path d="M116.0,154.0 H591.0 A4,4 0 0 1 595.0,158.0 V168.0 A4,4 0 0 1 591.0,172.0 H116.0 Z" fill="#e76624"><title>Gatling · Small: ~1.3 KB response: 595 MB</title></path>
+<text x="601.0" y="167.5" font-size="13" fill="#efefef" style="font-variant-numeric: tabular-nums">595 MB</text>
+<rect x="24" y="189.0" width="8" height="8" rx="2" fill="#00a888"/>
+<text x="38" y="197.5" font-size="13" fill="#efefef">Locust</text>
+<path d="M116.0,184.0 H192.5 A4,4 0 0 1 196.5,188.0 V198.0 A4,4 0 0 1 192.5,202.0 H116.0 Z" fill="#00a888"><title>Locust · Small: ~1.3 KB response: 100 MB</title></path>
+<text x="202.5" y="197.5" font-size="13" fill="#efefef" style="font-variant-numeric: tabular-nums">100 MB</text>
+<rect x="24" y="219.0" width="8" height="8" rx="2" fill="#d28e05"/>
+<text x="38" y="227.5" font-size="13" fill="#efefef">k6</text>
+<path d="M116.0,214.0 H555.6 A4,4 0 0 1 559.6,218.0 V228.0 A4,4 0 0 1 555.6,232.0 H116.0 Z" fill="#d28e05"><title>k6 · Small: ~1.3 KB response: 551 MB</title></path>
+<text x="565.6" y="227.5" font-size="13" fill="#efefef" style="font-variant-numeric: tabular-nums">551 MB</text>
+<text x="24" y="271" font-size="13" font-weight="600" fill="#efefef">Medium: ~8 KB response</text>
+<rect x="24" y="293.0" width="8" height="8" rx="2" fill="#338ced"/>
+<text x="38" y="301.5" font-size="13" fill="#efefef">NBomber</text>
+<path d="M116.0,288.0 H249.7 A4,4 0 0 1 253.7,292.0 V302.0 A4,4 0 0 1 249.7,306.0 H116.0 Z" fill="#338ced"><title>NBomber · Medium: ~8 KB response: 171 MB</title></path>
+<text x="259.7" y="301.5" font-size="13" fill="#efefef" style="font-variant-numeric: tabular-nums">171 MB</text>
+<rect x="24" y="323.0" width="8" height="8" rx="2" fill="#e76624"/>
+<text x="38" y="331.5" font-size="13" fill="#efefef">Gatling</text>
+<path d="M116.0,318.0 H585.3 A4,4 0 0 1 589.3,322.0 V332.0 A4,4 0 0 1 585.3,336.0 H116.0 Z" fill="#e76624"><title>Gatling · Medium: ~8 KB response: 588 MB</title></path>
+<text x="595.3" y="331.5" font-size="13" fill="#efefef" style="font-variant-numeric: tabular-nums">588 MB</text>
+<rect x="24" y="353.0" width="8" height="8" rx="2" fill="#00a888"/>
+<text x="38" y="361.5" font-size="13" fill="#efefef">Locust</text>
+<path d="M116.0,348.0 H197.3 A4,4 0 0 1 201.3,352.0 V362.0 A4,4 0 0 1 197.3,366.0 H116.0 Z" fill="#00a888"><title>Locust · Medium: ~8 KB response: 106 MB</title></path>
+<text x="207.3" y="361.5" font-size="13" fill="#efefef" style="font-variant-numeric: tabular-nums">106 MB</text>
+<rect x="24" y="383.0" width="8" height="8" rx="2" fill="#d28e05"/>
+<text x="38" y="391.5" font-size="13" fill="#efefef">k6</text>
+<path d="M116.0,378.0 H541.1 A4,4 0 0 1 545.1,382.0 V392.0 A4,4 0 0 1 541.1,396.0 H116.0 Z" fill="#d28e05"><title>k6 · Medium: ~8 KB response: 533 MB</title></path>
+<text x="551.1" y="391.5" font-size="13" fill="#efefef" style="font-variant-numeric: tabular-nums">533 MB</text>
+<text x="24" y="435" font-size="13" font-weight="600" fill="#efefef">Large: ~28 KB response</text>
+<rect x="24" y="457.0" width="8" height="8" rx="2" fill="#338ced"/>
+<text x="38" y="465.5" font-size="13" fill="#efefef">NBomber</text>
+<path d="M116.0,452.0 H257.7 A4,4 0 0 1 261.7,456.0 V466.0 A4,4 0 0 1 257.7,470.0 H116.0 Z" fill="#338ced"><title>NBomber · Large: ~28 KB response: 181 MB</title></path>
+<text x="267.7" y="465.5" font-size="13" fill="#efefef" style="font-variant-numeric: tabular-nums">181 MB</text>
+<rect x="24" y="487.0" width="8" height="8" rx="2" fill="#e76624"/>
+<text x="38" y="495.5" font-size="13" fill="#efefef">Gatling</text>
+<path d="M116.0,482.0 H629.6 A4,4 0 0 1 633.6,486.0 V496.0 A4,4 0 0 1 629.6,500.0 H116.0 Z" fill="#e76624"><title>Gatling · Large: ~28 KB response: 643 MB</title></path>
+<text x="639.6" y="495.5" font-size="13" fill="#efefef" style="font-variant-numeric: tabular-nums">643 MB</text>
+<rect x="24" y="517.0" width="8" height="8" rx="2" fill="#00a888"/>
+<text x="38" y="525.5" font-size="13" fill="#efefef">Locust</text>
+<path d="M116.0,512.0 H214.2 A4,4 0 0 1 218.2,516.0 V526.0 A4,4 0 0 1 214.2,530.0 H116.0 Z" fill="#00a888"><title>Locust · Large: ~28 KB response: 127 MB</title></path>
+<text x="224.2" y="525.5" font-size="13" fill="#efefef" style="font-variant-numeric: tabular-nums">127 MB</text>
+<rect x="24" y="547.0" width="8" height="8" rx="2" fill="#d28e05"/>
+<text x="38" y="555.5" font-size="13" fill="#efefef">k6</text>
+<path d="M116.0,542.0 H542.7 A4,4 0 0 1 546.7,546.0 V556.0 A4,4 0 0 1 542.7,560.0 H116.0 Z" fill="#d28e05"><title>k6 · Large: ~28 KB response: 535 MB</title></path>
+<text x="552.7" y="555.5" font-size="13" fill="#efefef" style="font-variant-numeric: tabular-nums">535 MB</text>
+</svg>

@@ -436,3 +436,6 @@ reports/
 
 # Maven build output (Gatling)
 target/
+
+# TargetApi deploy bundle
+deploy/out/

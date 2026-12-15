@@ -8,10 +8,14 @@ using WebSocket = NBomber.WebSockets.WebSocket;
 
 public class WebSocketScenario
 {
-    const string WS_URL = "ws://localhost:5000/ws";
+    // the target: set with env var BASE_URL (http://host:port), default http://localhost:5000
+    static readonly string WS_URL =
+        (Environment.GetEnvironmentVariable("BASE_URL") ?? "http://localhost:5000").Replace("http", "ws") + "/ws";
     const int USERS_PER_REQUEST = 20;
-    const int VUs = 300;
-    static readonly TimeSpan DURATION = TimeSpan.FromMinutes(3);
+    // the number of virtual users: set with env var VUS, default 300
+    static readonly int VUs = int.Parse(Environment.GetEnvironmentVariable("VUS") ?? "300");
+    // the test duration: set with env var DURATION_SEC, default 3 min
+    static readonly TimeSpan DURATION = TimeSpan.FromSeconds(int.Parse(Environment.GetEnvironmentVariable("DURATION_SEC") ?? "180"));
 
     public void Run()
     {
